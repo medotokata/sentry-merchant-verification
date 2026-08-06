@@ -1,0 +1,37 @@
+{"application_id":"APP-1001","seq":1,"event_type":"application_started","timestamp":"2026-06-02T09:12:00Z","field":null,"value":null}
+{"application_id":"APP-1001","seq":2,"event_type":"field_entered","timestamp":"2026-06-02T09:12:40Z","field":"applicant_full_name","value":"Maria Chen"}
+{"application_id":"APP-1001","seq":3,"event_type":"field_entered","timestamp":"2026-06-02T09:13:10Z","field":"applicant_phone","value":"555-201-4471"}
+{"application_id":"APP-1001","seq":4,"event_type":"field_entered","timestamp":"2026-06-02T09:14:02Z","field":"business_legal_name","value":"Chen Family Bakery LLC"}
+{"application_id":"APP-1001","seq":5,"event_type":"field_entered","timestamp":"2026-06-02T09:15:30Z","field":"bank_account_last4","value":"4471"}
+{"application_id":"APP-1001","seq":6,"event_type":"application_submitted","timestamp":"2026-06-02T09:18:00Z","field":null,"value":null}
+{"application_id":"APP-1002","seq":1,"event_type":"application_started","timestamp":"2026-06-03T14:02:00Z","field":null,"value":null}
+{"application_id":"APP-1002","seq":2,"event_type":"field_entered","timestamp":"2026-06-03T14:02:35Z","field":"applicant_full_name","value":"Devon Marsh"}
+{"application_id":"APP-1002","seq":3,"event_type":"field_entered","timestamp":"2026-06-03T14:03:20Z","field":"business_legal_name","value":"Marsh Outdoor Gear Co LLC"}
+{"application_id":"APP-1002","seq":4,"event_type":"field_entered","timestamp":"2026-06-03T14:04:05Z","field":"formation_date","value":"2026-03-15"}
+{"application_id":"APP-1002","seq":5,"event_type":"field_entered","timestamp":"2026-06-03T14:05:12Z","field":"bank_account_last4","value":"8820"}
+{"application_id":"APP-1002","seq":6,"event_type":"application_submitted","timestamp":"2026-06-03T14:09:00Z","field":null,"value":null}
+{"application_id":"APP-1003","seq":1,"event_type":"application_started","timestamp":"2026-06-03T21:44:00Z","field":null,"value":null}
+{"application_id":"APP-1003","seq":2,"event_type":"field_entered","timestamp":"2026-06-03T21:44:30Z","field":"applicant_full_name","value":"Jordan Ellis"}
+{"application_id":"APP-1003","seq":3,"event_type":"field_entered","timestamp":"2026-06-03T21:45:10Z","field":"applicant_phone","value":"555-410-9987"}
+{"application_id":"APP-1003","seq":4,"event_type":"field_changed","timestamp":"2026-06-03T21:47:55Z","field":"applicant_phone","value":"555-410-2290","previous_value":"555-410-9987","invalidates":["phone_possession_link"]}
+{"application_id":"APP-1003","seq":5,"event_type":"field_entered","timestamp":"2026-06-03T21:48:40Z","field":"business_legal_name","value":"Ellis Consulting Group LLC"}
+{"application_id":"APP-1003","seq":6,"event_type":"field_entered","timestamp":"2026-06-03T21:50:15Z","field":"bank_account_last4","value":"2290"}
+{"application_id":"APP-1003","seq":7,"event_type":"application_submitted","timestamp":"2026-06-03T21:52:00Z","field":null,"value":null}
+{"application_id":"APP-1004","seq":1,"event_type":"application_started","timestamp":"2026-06-04T10:30:00Z","field":null,"value":null}
+{"application_id":"APP-1004","seq":2,"event_type":"field_entered","timestamp":"2026-06-04T10:30:40Z","field":"applicant_full_name","value":"Sam Rivera"}
+{"application_id":"APP-1004","seq":3,"event_type":"field_entered","timestamp":"2026-06-04T10:31:25Z","field":"applicant_claimed_role","value":"Owner (claimed)"}
+{"application_id":"APP-1004","seq":4,"event_type":"field_entered","timestamp":"2026-06-04T10:32:10Z","field":"business_legal_name","value":"Rivera & Co Hardware Inc"}
+{"application_id":"APP-1004","seq":5,"event_type":"field_entered","timestamp":"2026-06-04T10:33:44Z","field":"bank_account_last4","value":"1183"}
+{"application_id":"APP-1004","seq":6,"event_type":"application_submitted","timestamp":"2026-06-04T10:36:00Z","field":null,"value":null}
+{"application_id":"APP-1005","seq":1,"event_type":"application_started","timestamp":"2026-06-04T16:05:00Z","field":null,"value":null}
+{"application_id":"APP-1005","seq":2,"event_type":"field_entered","timestamp":"2026-06-04T16:05:50Z","field":"applicant_full_name","value":"Taylor Brooks"}
+{"application_id":"APP-1005","seq":3,"event_type":"field_entered","timestamp":"2026-06-04T16:06:30Z","field":"business_legal_name","value":"Brooks Mobile Detailing LLC"}
+{"application_id":"APP-1005","seq":4,"event_type":"field_entered","timestamp":"2026-06-04T16:07:15Z","field":"business_address","value":"1180 Bayshore Blvd, Tampa, FL 33606"}
+{"application_id":"APP-1005","seq":5,"event_type":"field_changed","timestamp":"2026-06-04T16:11:20Z","field":"business_address","value":"2245 Palmetto Way, Tampa, FL 33602","previous_value":"1180 Bayshore Blvd, Tampa, FL 33606","invalidates":["business_address_verification"]}
+{"application_id":"APP-1005","seq":6,"event_type":"application_submitted","timestamp":"2026-06-04T16:14:00Z","field":null,"value":null}
+{"application_id":"APP-1006","seq":1,"event_type":"application_started","timestamp":"2026-06-05T11:20:00Z","field":null,"value":null}
+{"application_id":"APP-1006","seq":2,"event_type":"field_entered","timestamp":"2026-06-05T11:20:45Z","field":"applicant_full_name","value":"Casey Nguyen"}
+{"application_id":"APP-1006","seq":3,"event_type":"field_entered","timestamp":"2026-06-05T11:21:30Z","field":"business_legal_name","value":"Nguyen Premier Solutions LLC"}
+{"application_id":"APP-1006","seq":4,"event_type":"field_entered","timestamp":"2026-06-05T11:22:10Z","field":"jurisdiction","value":"DE"}
+{"application_id":"APP-1006","seq":5,"event_type":"field_entered","timestamp":"2026-06-05T11:23:00Z","field":"business_address","value":"14 Commerce Ct, Wilmington, DE 19801"}
+{"application_id":"APP-1006","seq":6,"event_type":"application_submitted","timestamp":"2026-06-05T11:26:00Z","field":null,"value":null}
