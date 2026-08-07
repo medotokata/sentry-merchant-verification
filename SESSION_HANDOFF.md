@@ -401,7 +401,23 @@ strong. Recorded in `eval_verdicts.csv` (E-05 note) and PRD row 5.
 ## Deploy phase begun
 
 Companion copied into the project as `deploy-companion/`. D00 gate PASSED (rows 2
-and 8 rewritten for the current UI first). Next: D01 safety scan → GitHub.
+and 8 rewritten for the current UI first).
+
+**SHIPPED (D01–D06).** Safety scan clean (no keys; placeholder `sk-ant-...` hint
+text and `sk_i`-in-`risk_industry` are the only pattern hits, both explained; all
+data `.example`/555-synthetic). `gh` 2.97.0 installed standalone in
+`deploy-companion/bin/` (no brew on this Mac). Device-flow auth as **medotokata**
+(two codes expired before the third was entered — normal). Repo-local git
+identity, `.gitignore` excludes `deploy-companion/` and `.DS_Store`. 25 files
+committed "capstone prototype v1", pushed public, Pages enabled via API.
+
+- Repo: https://github.com/medotokata/sentry-merchant-verification
+- **Live: https://medotokata.github.io/sentry-merchant-verification/**
+
+Verified live: HTTP 200, first-load state renders, 19 cases, no key in a fresh
+browser (correct), policy engine runs on the deployed page (E-01 fast-tracks),
+eval scoreboard seeds 9 Pass from the shipped CSV. Remaining: D07 (student
+verifies on phone + private window), D08 launch plan, D09 video, D10 final.
 
 ## What is next
 
