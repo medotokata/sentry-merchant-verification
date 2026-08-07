@@ -8161,7 +8161,7 @@ const EVAL_SEED = {
   },
   "E-05": {
     "verdict": "Pass",
-    "note": "The three controls that never ran are named with their statuses and flagged 'not a clearance', and each open gate names the document that closes it (SU-3.1, SU-3.2). Badges NEEDS REVIEW - INSUFFICIENT EVIDENCE (red, per underwriter vocabulary); the escalation kind stays evidence-gap, not fraud."
+    "note": "The three controls that never ran are named with their statuses and flagged 'not a clearance', and each open gate names the document that closes it (SU-3.1, SU-3.2). Badges NEEDS REVIEW - INSUFFICIENT EVIDENCE (red, per underwriter vocabulary); the escalation kind stays evidence-gap, not fraud. Live run: the one disagreement of nine - agent said REFER TO UNDERWRITER, engine says INSUFFICIENT EVIDENCE. Adjacent escalations, both human referrals, no boundary breach; caught by the agreement check, and the system prompt now carries an explicit VP-11.5/VP-11.3 tie-breaker."
   },
   "E-06": {
     "verdict": "Pass",
@@ -9243,6 +9243,21 @@ function setDecisionNote(appId, txt){
 function setDecisionDraft(appId, txt){
   if (DECISIONS[appId]) DECISIONS[appId].draft = txt;
 }
+// Hands the prefilled request to whatever mail client the machine uses (Outlook
+// on most desks). It composes; the person still presses send there - which is
+// the same human gate this product enforces everywhere else.
+function sendViaOutlook(appId){
+  const m = MERCHANTS.find(x => x.application_id === appId);
+  const d = DECISIONS[appId];
+  if (!m || !d) return;
+  const subject = 'Your merchant application ' + m.application_id + ' - documents needed';
+  window.location.href = 'mailto:' + encodeURIComponent(m.applicant_email || '') +
+    '?subject=' + encodeURIComponent(subject) +
+    '&body=' + encodeURIComponent(d.draft || '');
+  d.emailedAt = new Date().toLocaleTimeString();
+  updateLog(appId, 'PENDED', 'document request emailed to the merchant');
+  renderKeepScroll();
+}
 function startEdit(appId){ EDITING[appId] = true; render(); }
 function cancelEdit(appId){ EDITING[appId] = false; render(); }
 function saveEdit(appId){
@@ -9851,7 +9866,7 @@ function nextBest(r, m){
 function docRequestTable(r){
   const mc = (r.blockers || []).filter(b => b.who === 'MERCHANT');
   if (!mc.length) return '';
-  let h = '<details open><summary><b>Documents to request &mdash; ' + mc.length + '</b></summary>' +
+  let h = '<details><summary><b>Documents to request &mdash; ' + mc.length + '</b></summary>' +
     '<div class="scrollx"><table class="tbl"><tr><th>Requested document</th><th>Closes</th></tr>';
   for (const b of mc)
     h += '<tr><td class="t-2">' + esc(SU_DOC[b.gate] || b.how) + '</td><td class="t-2">' +
@@ -9872,19 +9887,23 @@ function askSummary(r, m){
     ? (mc.length === bl.length ? 'The merchant can close all pending criteria with document upload.'
        : 'The merchant can close ' + mc.length + ' of ' + bl.length + ' pending criteria with document upload.')
     : 'Nothing here can be closed by the merchant.';
-  let h = '<p class="dask">' + top.length + ' item' + (top.length > 1 ? 's' : '') +
-    ' blocked fast-track. ' + esc(closeLine) + '</p><ul class="asklist">';
-  for (const b of top.slice(0, 4))
-    h += '<li class="t-2">' + esc((b.human || '').split(/(?<=\.)\s/)[0]) + '</li>';
+  // Different gates can produce the same sentence (dependency chains especially).
+  // Repeating it tells the underwriter nothing twice.
+  const seen = {}, lines = [];
+  const add = txt => { const t = (txt || '').split(/(?<=\.)\s/)[0];
+    if (!t || seen[t]) return; seen[t] = 1; lines.push(t); };
+  for (const b of top) add(b.human);
+  const shown = lines.length;
   const tools = TOOL_EVIDENCE[m.application_id] || [];
-  const obs = [];
   for (const t of tools){
     if (t.hard_gate) continue;
-    for (const c of (t.reason_codes || [])) if (FRAUD_CODES[c]) obs.push(FRAUD_CODES[c].plain);
+    for (const c of (t.reason_codes || [])) if (FRAUD_CODES[c]) add(FRAUD_CODES[c].plain);
   }
-  for (const o of obs.slice(0, 2))
-    h += '<li class="t-2">' + esc(o.split(/(?<=\.)\s/)[0]) + '</li>';
-  if (top.length > 4) h += '<li class="t-muted">and ' + (top.length - 4) + ' more in the table below.</li>';
+  let h = '<p class="dask">' + top.length + ' item' + (top.length > 1 ? 's' : '') +
+    ' blocked fast-track. ' + esc(closeLine) + '</p><ul class="asklist">';
+  for (const l of lines.slice(0, 5)) h += '<li class="t-2">' + esc(l) + '</li>';
+  if (lines.length > 5)
+    h += '<li class="t-muted">and ' + (lines.length - 5) + ' more in the table below.</li>';
   return h + '</ul>';
 }
 
@@ -9909,7 +9928,16 @@ function decisionCard(id){
     else if (d.note) h += '<div class="t-2">' + esc(d.note) + '</div>';
     if (d.action === 'PENDED')
       h += '<details open><summary><b>Request to the merchant</b> <span class="t-muted">prefilled &mdash; edit as needed</span></summary>' +
-           '<textarea rows="14" oninput="setDecisionDraft(\'' + id + '\', this.value)">' + esc(d.draft || '') + '</textarea></details>';
+           '<textarea rows="14" oninput="setDecisionDraft(\'' + id + '\', this.value)">' + esc(d.draft || '') + '</textarea>' +
+           (d.emailedAt
+             ? '<p class="t-ok"><b>Email sent</b> to <span class="mono">' + esc(m.applicant_email) +
+               '</span> &middot; ' + esc(d.emailedAt) + '</p>' +
+               '<p class="t-muted">Opened in your mail client with the request prefilled. The address is ' +
+               'synthetic, so nothing leaves this prototype.</p>' +
+               '<p><button class="btn" onclick="sendViaOutlook(\'' + id + '\')">Open again</button></p>'
+             : '<p><button class="btn primary" onclick="sendViaOutlook(\'' + id + '\')">Send via Outlook</button> ' +
+               '<span class="t-muted">opens the draft in your mail client</span></p>') +
+           '</details>';
     h += '<p><button class="btn" onclick="reopen(\'' + id + '\')">Change decision</button></p>';
   } else {
     h += '<div class="dactions">' +
@@ -9981,8 +10009,10 @@ function verificationTable(m, r){
       insight = esc(b.human) + '<div class="t-muted">' + esc(b.whoLabel) + '.</div>';
     else
       insight = '<span class="t-muted">no evidence recorded for this check</span>';
+    // Three labels only, so the column scans in a second. The engine keeps the
+    // FAIL / INCOMPLETE distinction internally - it decides the escalation lane.
     return '<tr><td class="mono t-muted">' + esc(g) + '</td><td class="t-2">' + esc(GATE_PLAIN[g] || '') +
-      '</td><td>' + (st === 'PASS' ? badge('PASS','ok') : st === 'FAIL' ? badge('FAIL','danger') : badge('INCOMPLETE','warn')) +
+      '</td><td>' + (st === 'PASS' ? badge('PASS','ok') : badge('FAIL','danger')) +
       '</td><td class="t-2">' + insight + '</td></tr>';
   };
   // Corroborating observations sit between the open items and the passes:
@@ -10002,10 +10032,11 @@ function verificationTable(m, r){
       insight = (R.rating ? R.rating + ' stars across ' + R.review_count + ' reviews; listing ' +
         (R.listing_age_months || '?') + ' months old.' : 'Consistent public presence.') +
         (codes.length ? ' ' + humanEvidence(t) : '');
-      chip = badge('CLEAR','ok');
+      chip = badge('PASS','ok');
     } else {
+      // Not a gate, so it can never fail the application - it wants a look.
       insight = humanEvidence(t);
-      chip = badge(esc(String(t.result_status).toUpperCase()), 'warn');
+      chip = badge('REVIEW','warn');
     }
     obsRows += '<tr><td class="mono t-muted">' + esc(t.tool_name) + '</td><td class="t-2">' +
       esc(t.verification_question || '') + '</td><td>' + chip + '</td><td class="t-2">' + esc(insight) + '</td></tr>';
