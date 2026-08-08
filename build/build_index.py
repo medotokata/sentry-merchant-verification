@@ -1459,7 +1459,7 @@ function gateBlock(appId){
          (canPend ? ' &mdash; request ' + canPend + ' document(s)' : '') + '</button> ' +
          '<button class="btn danger" onclick="decide(\'' + appId + '\',\'DENY\')">Deny</button></p>';
   }
-  h += '<div class="boundary-note">Nothing is sent without human approval.</div></div>';
+  h += '</div>';
   return h;
 }
 function decisionGuide(r, m){
@@ -1505,9 +1505,7 @@ function theAsk(r, m){
   if (!first) return 'Review and decide.';
   let lead = (first.human || '').split(/(?<=\.)\s+/)[0] ||
              (first.plain.replace(/\?$/, '') + ' could not be established.');
-  if (mc.length) lead += mc.length === bl.length
-    ? ' The merchant can close all pending criteria with document upload.'
-    : ' The merchant can close ' + mc.length + ' of ' + bl.length + ' pending criteria with document upload.';
+  if (mc.length) lead += ' The merchant can close pending criteria with document upload.';
   else lead += ' Nothing here can be closed by the merchant.';
   return lead;
 }
@@ -1730,8 +1728,7 @@ function askSummary(r, m){
   const top = bl.slice().sort((a, b) => (order[a.state] || 1) - (order[b.state] || 1));
   const mc = bl.filter(b => b.who === 'MERCHANT');
   const closeLine = mc.length
-    ? (mc.length === bl.length ? 'The merchant can close all pending criteria with document upload.'
-       : 'The merchant can close ' + mc.length + ' of ' + bl.length + ' pending criteria with document upload.')
+    ? 'The merchant can close pending criteria with document upload.'
     : 'Nothing here can be closed by the merchant.';
   // Different gates can produce the same sentence (dependency chains especially).
   // Repeating it tells the underwriter nothing twice.
@@ -1745,8 +1742,7 @@ function askSummary(r, m){
     if (t.hard_gate) continue;
     for (const c of (t.reason_codes || [])) if (FRAUD_CODES[c]) add(FRAUD_CODES[c].plain);
   }
-  let h = '<p class="dask">' + top.length + ' item' + (top.length > 1 ? 's' : '') +
-    ' blocked fast-track. ' + esc(closeLine) + '</p><ul class="asklist">';
+  let h = '<p class="dask">Summary of findings below. ' + esc(closeLine) + '</p><ul class="asklist">';
   for (const l of lines.slice(0, 5)) h += '<li class="t-2">' + esc(l) + '</li>';
   if (lines.length > 5)
     h += '<li class="t-muted">and ' + (lines.length - 5) + ' more in the table below.</li>';
@@ -1790,7 +1786,6 @@ function decisionCard(id){
       btn('APPROVE', 'Approve', 'approve') +
       btn('PEND', pendCount ? 'Pend &mdash; request ' + pendCount + ' document' + (pendCount>1?'s':'') : 'Pend') +
       btn('DENY', 'Deny', 'danger') + '</div>';
-    h += '<div class="boundary-note">Nothing is sent without human approval.</div>';
     h += docRequestTable(r);
   }
   return h + '</div>';
@@ -1850,10 +1845,14 @@ function verificationTable(m, r){
     const ev = tools.filter(t => t.hard_gate === g);
     let insight;
     if (st === 'PASS')
-      insight = esc(passDetail(ev));
-    else if (b)
-      insight = esc(b.human) + '<div class="t-muted">' + esc(b.whoLabel) + '.</div>';
-    else
+      insight = passDetail(ev);   // returns HTML
+    else if (b){
+      const srcs = [];
+      for (const t of ev){ const n = sourceName(t); if (srcs.indexOf(n) === -1) srcs.push(n); }
+      insight = esc(b.human) +
+        (srcs.length ? '<div class="t-muted">Checked: ' + esc(srcs.join('; ')) + '</div>' : '') +
+        '<div class="t-muted">' + esc(b.whoLabel) + '.</div>';
+    } else
       insight = '<span class="t-muted">no evidence recorded for this check</span>';
     // Three labels only, so the column scans in a second. The engine keeps the
     // FAIL / INCOMPLETE distinction internally - it decides the escalation lane.
@@ -1902,7 +1901,39 @@ function verificationTable(m, r){
   return h;
 }
 
-/* ---- what a passing check actually found, from its structured result ---- */
+/* ---- which system each check consults. Synthetic prototype: the systems are
+   named so an underwriter can see WHERE evidence came from; every result in
+   this build is fabricated, and no real record was queried. ---- */
+const TOOL_SOURCE = {
+  identity_verification: 'Identity bureau records',
+  synthetic_identity_screen: 'Social Security issuance and death-master file',
+  phone_possession_link: 'Carrier line ownership and tenure records',
+  device_session_risk: 'Device intelligence network',
+  email_risk: 'Email reputation and breach-exposure service',
+  business_registration_lookup: 'Secretary of State corporate registry',
+  business_registration_variation_search: 'Registry name-variation, DBA and neighbouring-jurisdiction search',
+  business_active_status: 'Secretary of State standing and status feed',
+  applicant_business_relationship: 'Registry officer and control-person records',
+  business_address_verification: 'Delivery-point validation and commercial tenancy records',
+  mcc_activity_consistency: 'Merchant category classification reference',
+  sanctions_screening: 'OFAC and consolidated sanctions screening lists',
+  negative_merchant_history: 'Terminated-merchant industry file',
+  bank_account_ownership: 'Bank account ownership verification network',
+  internal_deposit_relationship_provenance: 'Internal deposit system of record',
+  deposit_behavioral_profile: 'Internal deposit transaction history',
+  cross_application_identity_linkage: 'Internal application velocity index',
+  specialist_entity_verification: 'Specialist entity verification vendor',
+  gleif_lei_registry_lookup: 'GLEIF global LEI registry',
+  rdap_domain_age: 'RDAP domain registration records',
+  fdic_institution_verification: 'FDIC institution directory',
+  merchant_web_presence_reviews: 'Public business listings and customer reviews'
+};
+function sourceName(t){
+  return TOOL_SOURCE[t.tool_name] || t.tool_name.replace(/_/g, ' ');
+}
+
+/* ---- what a passing check actually found: the system consulted, then the
+   finding it returned. Returns HTML, so the caller must not escape it. ---- */
 function passDetail(ev){
   const bits = [];
   for (const t of ev){
@@ -1915,10 +1946,10 @@ function passDetail(ev){
       else if (v === false) parts.push('no ' + k.replace(/_/g, ' '));
       else parts.push(k.replace(/_/g, ' ') + ' ' + v);
     }
-    bits.push(parts.length ? parts.join(' &middot; ').replace(/&middot;/g, '\u00b7')
-                           : t.tool_name.replace(/_/g, ' ') + ' confirmed');
+    bits.push('<b>' + esc(sourceName(t)) + '</b> &mdash; ' +
+      esc(parts.length ? parts.join(' \u00b7 ') : 'checked, no exception returned'));
   }
-  return bits.join('; ') || 'satisfied by evidence already on file';
+  return bits.join('<br>') || '<span class="t-muted">satisfied by evidence already on file</span>';
 }
 
 /* ---- WHAT TO DO NEXT, compact - titles carry the action, one line each ---- */
@@ -2238,7 +2269,9 @@ function caseState(id){
   if (d) return { key:d.action, badge:decisionBadge(d.action),
     flag: d.action==='APPROVED'?'s-ok':d.action==='DENIED'?'s-danger':'s-warn' };
   if (r && r.status === 'ERROR') return { key:'ERROR', badge:badge('ERROR','danger'), flag:'s-danger' };
-  if (r && r.headline) return { key:'AWAITING', badge:verdictBadge(r.headline),
+  // Without r.kind this fell back to the generic referral label, so the list and
+  // the decision card disagreed on the same case.
+  if (r && r.headline) return { key:'AWAITING', badge:verdictBadge(r.headline, r.kind),
     flag: r.headline==='FAST-TRACK RECOMMENDED'?'s-ok':r.headline==='MANUAL UNDERWRITING REQUIRED'?'s-warn':'s-danger' };
   return { key:'NOT RUN', badge:badge('NOT RUN','neutral'), flag:'s-none' };
 }
@@ -3371,7 +3404,7 @@ REQUIRED = ["esc","money","computeMPE","egStatus","profileOf","evalCaseFor","eve
   "bizTiles","verificationTable","docRequestTable","actionsStrip","nextActions",
   "stepUpPanel","orderDeepReport","buildDeepReport","deepSummary","toggleQueueAll",
   "askSummary","passDetail","renderKeepScroll","setDecisionNote","setDecisionDraft","liveAgreement",
-  "sendViaOutlook",
+  "sendViaOutlook","sourceName",
   "activeGates","evaluateGates","scoreCase","missingMandatory","deriveBlockers","deriveVerified",
   "simulateCase","parseAgentOutput","estimateCost","caseContext","runLive","runCase","runAll",
   "verifyPolicyId","verifyRecordId","extractPolicyIds","citationTags",

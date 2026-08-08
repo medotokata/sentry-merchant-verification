@@ -375,7 +375,8 @@ The agent does not decline. It says fraud is suspected, not proven, and hands th
 decision to a person: Approve, Pend for documents, or Deny. Deny records with the
 underwriter's name and a note field for the reason. Approving against the
 recommendation demands a written justification and is flagged in the audit trail.
-A line under the buttons reads: nothing is sent without human approval.
+Nothing completes without one of those three clicks — the product enforces it
+rather than promising it.
 
 That is the claim in one screen — the score said yes, the policy said no, and the
 policy won, with a human holding the decision.
