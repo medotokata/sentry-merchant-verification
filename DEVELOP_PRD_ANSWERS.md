@@ -57,8 +57,8 @@ What comes back, top to bottom: a decision card with a status badge (OK ·
 FAST-TRACK in green; NEEDS REVIEW · POTENTIAL FRAUD and NEEDS REVIEW ·
 INSUFFICIENT EVIDENCE in red; REFER TO UNDERWRITER and MANUAL UNDERWRITING in
 amber) and a verdict summary listing every top blocker and key observation — not
-just the single worst line — with the sentence "The merchant can close all pending
-criteria with document upload" when that is true. Under the buttons, a
+just the single worst line — with the sentence "The merchant can close pending
+criteria with document upload" where documents can cure the gaps. Under the buttons, a
 documents-to-request table names each document (with its step-up template) and
 what it closes. Then four tiles for instant context — business and MCC, annual
 volume with average ticket, checks passed, score — followed by one scannable
