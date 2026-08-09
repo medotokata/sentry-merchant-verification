@@ -419,6 +419,21 @@ browser (correct), policy engine runs on the deployed page (E-01 fast-tracks),
 eval scoreboard seeds 9 Pass from the shipped CSV. Remaining: D07 (student
 verifies on phone + private window), D08 launch plan, D09 video, D10 final.
 
+## Cost & stop discipline (grader gap, post-D08)
+
+The grader caught that the cheapest-sufficient reasoning was unmeasured. Now:
+`costMetrics()` computes per-case spend, stop tier (mandatory-baseline /
+extended / VP-9.5 exception, tier = spend vs that case's own mandatory-tool sum),
+VP-9.6 declines, EG-6 suppressions, and VP-9.2 free-before-paid ordering checked
+per case from call order. `efficiencyPanel()` renders it in the Evals view with
+bars: avg ≤ $3.50, baseline share ≥ 70%, exceptions ≤ 10% — breach triggers a
+decision-owner cascade review. Measured book: **$2.95 avg · 16/19 baseline (84%)
+· 1 exception (APP-1017) · 2 extended (APP-1005 $4.90, APP-1006 $2.20 — beyond
+its own baseline via the paid variation search, which is why a sub-$2.65 case
+can be "extended") · 1 declined · 1 suppressed · ordering 19/19.** Per-case
+Verification-spend tile restored in bizTiles; queue sweep line shows the
+average. PRD row 4 and the video-outline evidence beat carry the numbers.
+
 ## What is next
 
 **Core Develop is complete.** Outstanding, in priority order:

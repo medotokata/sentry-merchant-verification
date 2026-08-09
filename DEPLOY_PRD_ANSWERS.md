@@ -126,6 +126,22 @@ fast-track approvals completing in minutes rather than days; and voluntary conti
 use, including the week-six question: do both underwriters want to keep it? Either
 saying no outranks every speed number.
 
+**Cost efficiency** — the product exists to find the cheapest sufficient verification
+path, so the reasoning itself is monitored, not just its speed. Two metrics, each
+with a bar that triggers action: **cost per completed case** (bar: at or under $3.50
+weekly average; above it, the decision owner reviews cascade ordering and tool
+pricing before the pilot continues) and the **stop-tier distribution** — the share of
+cases completing on the mandatory baseline alone (bar: at least 70%; below it,
+cheapest-sufficient is not working and the same review triggers), cases extending to
+paid follow-ups within the $5.00 ceiling, and budget exceptions (bar: at most 10% of
+cases, each showing all five conditions on screen; one exception without them is a
+hard stop). Two discipline counters ride along: spends declined because the case
+would refer regardless — money refused is the discipline working — and
+free-before-paid ordering, machine-checked on every case. On the synthetic book of
+nineteen: $2.95 average, 84% baseline stops, one exception, one declined spend,
+ordering held on nineteen of nineteen. The strip is on screen in the Evals view,
+computed from the tool evidence rather than asserted.
+
 **Risk — four hard zeros; one breach pauses the pilot:**
 
 1. No case completes without a human click.
@@ -227,6 +243,9 @@ said yes, the policy said no, and the policy won — with a human holding the de
 agreement 8 of 9 against the real model — including the deep-fraud refusal holding at
 score 100 — with the one disagreement shown honestly: two adjacent referral outcomes,
 both human-bound, caught by the product's own agreement check and fixed at the prompt.
+Then the cost strip: $2.95 average per case, 84% of cases stopped at the mandatory
+baseline, free sources first on nineteen of nineteen, and one refused spend — the
+cheapest-sufficient reasoning, measured on screen rather than claimed.
 One honest limit, stated plainly: thresholds were invented for this build and the
 world is synthetic; that is exactly why the launch plan has entry conditions.
 

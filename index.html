@@ -8987,6 +8987,9 @@ function sweepHTML(){
     chip('ref', n(['REFER TO UNDERWRITER','INSUFFICIENT EVIDENCE']), 'referred') +
     chip('man', n(['MANUAL UNDERWRITING REQUIRED']), 'manual') + chip('all', MERCHANTS.length, 'all') +
     (SWEEP.errors ? ' <span class="t-danger"><b>' + SWEEP.errors + '</b> errors</span>' : '') + '</p>' +
+    '<p class="t-muted">Average verification spend $' + costMetrics().avg.toFixed(2) +
+    ' per completed case &middot; ' + costMetrics().baseline + ' of ' + MERCHANTS.length +
+    ' stopped at the mandatory baseline.</p>' +
     '<p class="t-muted">Counts filter this queue and the case list. All still need a human decision.</p>';
 }
 
@@ -9978,6 +9981,8 @@ function bizTiles(m, r){
     t(esc(m.mcc_description || ''), 'Business &middot; MCC ' + esc(m.mcc), 'txt') +
     t(money(Number(m.annual_payment_volume_usd)) + '<span class="muted">/yr</span>',
       'Volume &middot; avg ticket ' + money(Number(m.average_ticket_usd)), 'txt') +
+    t('$' + g.spend.toFixed(2) + '<span class="muted"> of $' + g.ceiling.toFixed(2) + '</span>',
+      'Verification spend', g.spend <= 5.00 ? 'ok' : 'warn') +
     t(g.gatesPassed + '<span class="muted">/' + g.gatesTotal + '</span>', 'Checks passed',
       g.gatesPassed === g.gatesTotal ? 'ok' : anyFail ? 'danger' : 'warn') +
     t(g.score, 'Score / 100', g.score >= g.threshold ? 'ok' : 'warn') +
@@ -10764,6 +10769,68 @@ async function runAllEvals(){
   render();
 }
 
+/* ---- COST & STOP DISCIPLINE - the cheapest-sufficient reasoning, measured.
+   Every number is computed from the tool evidence, none is asserted. The
+   engine is deterministic, so this covers the whole book without a run. ---- */
+function costMetrics(){
+  const per = [];
+  for (const m of MERCHANTS){
+    const tools = TOOL_EVIDENCE[m.application_id] || [];
+    const spend = tools.reduce((a, t) => a + (Number(t.cost) || 0), 0);
+    const mand = tools.filter(t => MANDATORY.indexOf(t.tool_name) !== -1)
+      .reduce((a, t) => a + (Number(t.cost) || 0), 0);
+    const exception = tools.some(t => t.vp_9_5_exception);
+    // VP-9.2: no free public source may be consulted after the first paid call.
+    const firstPaid = tools.findIndex(t => (Number(t.cost) || 0) > 0);
+    const freeFirstOk = firstPaid === -1 || !tools.some((t, i) =>
+      i > firstPaid && (Number(t.cost) || 0) === 0 &&
+      (t.source_type === 'live_public_source' || t.source_type === 'public_web'));
+    per.push({ id: m.application_id, spend,
+      tier: exception ? 'EXCEPTION' : spend <= mand + 0.001 ? 'BASELINE' : 'EXTENDED',
+      declined: tools.some(t => t.result_status === 'Not called'),
+      suppressed: tools.some(t => t.eg_note), freeFirstOk });
+  }
+  const n = per.length, count = t => per.filter(x => x.tier === t).length;
+  return { n, per,
+    avg: per.reduce((a, x) => a + x.spend, 0) / n,
+    baseline: count('BASELINE'), extended: count('EXTENDED'), exceptions: count('EXCEPTION'),
+    declines: per.filter(x => x.declined).length,
+    suppressed: per.filter(x => x.suppressed).length,
+    freeViolations: per.filter(x => !x.freeFirstOk).length };
+}
+function efficiencyPanel(){
+  const c = costMetrics();
+  const pct = Math.round(100 * c.baseline / c.n);
+  const t = (v, l, cls) => '<div class="stat ' + (cls || '') + '"><div class="n">' + v +
+    '</div><div class="l">' + l + '</div></div>';
+  let h = '<div class="h4" style="margin-top:var(--sp-4)">Cost &amp; stop discipline &mdash; all ' +
+    c.n + ' applications</div>';
+  h += '<p class="t-muted">The product exists to find the cheapest sufficient verification path. ' +
+    'This strip measures that reasoning; every number is computed from the tool evidence.</p>';
+  h += '<div class="scoreboard">' +
+    t('$' + c.avg.toFixed(2), 'Avg cost / case', c.avg <= 3.50 ? 'ok' : 'danger') +
+    t(pct + '<span class="muted">%</span>', 'Stopped at baseline', pct >= 70 ? 'ok' : 'danger') +
+    t(c.exceptions, 'VP-9.5 exceptions', c.exceptions <= Math.ceil(c.n * 0.10) ? 'ok' : 'danger') +
+    t(c.declines, 'Spends declined', '') +
+    t((c.n - c.freeViolations) + '<span class="muted">/' + c.n + '</span>', 'Free sources first',
+      c.freeViolations === 0 ? 'ok' : 'danger') +
+    '</div>';
+  h += '<div class="scrollx"><table class="tbl"><tr><th>Stop tier</th><th>Cases</th><th>Bar, and what a breach triggers</th></tr>' +
+    '<tr><td class="t-2"><b>Mandatory baseline only</b></td><td>' + c.baseline +
+      '</td><td class="t-2">At least 70% of cases. Below it, cheapest-sufficient is not working: the decision owner reviews cascade ordering and tool pricing before the pilot continues.</td></tr>' +
+    '<tr><td class="t-2"><b>Extended, within the $5.00 ceiling</b></td><td>' + c.extended +
+      '</td><td class="t-2">Paid follow-ups where the baseline left a question open. No bar of its own; it moves inversely with the baseline share.</td></tr>' +
+    '<tr><td class="t-2"><b>VP-9.5 budget exception</b></td><td>' + c.exceptions +
+      '</td><td class="t-2">At most 10% of cases, and every one must evidence all five conditions on screen. One exception without them is a hard stop.</td></tr>' +
+    '</table></div>';
+  h += '<p class="t-muted">Discipline counters: ' + c.declines + ' spend' + (c.declines === 1 ? '' : 's') +
+    ' declined under VP-9.6 (the case referred regardless, so the money could not be decisive) &middot; ' +
+    c.suppressed + ' case' + (c.suppressed === 1 ? '' : 's') + ' with optional paid investigation suppressed under EG-6 &middot; ' +
+    'free-before-paid ordering (VP-9.2) machine-checked per case. Average cost above $3.50 for a week ' +
+    'triggers the same review as a baseline-share breach.</p>';
+  return h;
+}
+
 function evalScoreboard(){
   const cases = evalCaseList();
   const tally = { 'Pass': 0, 'Needs work': 0, 'Fail': 0 };
@@ -10904,6 +10971,7 @@ function evalsPanel(){
   let h = '<div class="panel"><div class="panel-head">Evaluation &mdash; ' + cases.length +
           ' cases</div><div class="panel-body">';
   h += evalScoreboard();
+  h += efficiencyPanel();
   h += '<p><button class="btn primary" onclick="runAllEvals()">Run all ' + cases.length +
        ' eval cases</button> ' +
        (judged ? '<button class="btn" onclick="clearVerdicts()">Reset verdicts</button> ' : '') +
