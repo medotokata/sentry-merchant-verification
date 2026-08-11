@@ -211,7 +211,7 @@ const MANDATORY = ['identity_verification','synthetic_identity_screen','phone_po
 function activeGates(m){
   const g = BASE_GATES.slice();
   if (profileOf(m) === 'P-2 THIN FILE') g.push('principal_financial_responsibility_verified');
-  if (m.existing_usbank_deposit_relationship === 'yes') g.push('internal_relationship_provenance_clear');
+  if (m.existing_bank_deposit_relationship === 'yes') g.push('internal_relationship_provenance_clear');
   return g;
 }
 // VP-3.15: a gate PASSES only on Success
@@ -997,7 +997,7 @@ function draftFor(m, r){
   const mc = (r.blockers || []).filter(x => x.who === 'MERCHANT');
   if (mc.length){
     let d = 'Dear ' + m.applicant_full_name + ',\n\n' +
-      'Thank you for applying for merchant payment processing with U.S. Bank for ' +
+      'Thank you for applying for merchant payment processing for ' +
       m.business_legal_name + '. Your application is in review and stays open - we just need ' +
       (mc.length === 1 ? 'one document' : mc.length + ' documents') + ' to continue:\n\n';
     mc.forEach((b, i) => {
@@ -1006,7 +1006,7 @@ function draftFor(m, r){
     });
     d += '\nPlease upload securely in your application portal within 10 business days. ' +
       'If the business is registered under a different legal name, reply with that name.\n\n' +
-      'Thank you,\nMerchant Onboarding, U.S. Bank\n' +
+      'Thank you,\nMerchant Onboarding\n' +
       '(prototype - nothing is actually sent without your approval)';
     return d;
   }
@@ -1134,7 +1134,7 @@ function decisionGuide(r, m){
     q = 'This is an exposure routing decision, not a fraud question. Judge the exposure, not the applicant.';
     opts = ['Pull the credit bureau report and verify the stated Merchant Processing Exposure (EG-4).',
             'Obtain processing statements or financials - required here under EG-5.',
-            'Check relationship history with Merchant Payment Services where applicable.'];
+            'Check existing relationship history with the payments organisation where applicable.'];
   } else {
     q = 'Identity and business evidence is ' + (bl.some(b=>b.state==='FAIL') ? 'CONTRADICTED' : 'INCOMPLETE') +
         '. Judge whether the gap is a fraud signal or a data problem.';
@@ -1479,7 +1479,7 @@ function decisionGuide(r, m){
     q = 'This is an exposure routing decision, not a fraud question. Judge the exposure, not the applicant.';
     opts = ['Pull the credit bureau report and verify the stated Merchant Processing Exposure (EG-4).',
             'Obtain processing statements or financials &mdash; required here under EG-5.',
-            'Check relationship history with Merchant Payment Services where applicable.'];
+            'Check existing relationship history with the payments organisation where applicable.'];
   } else {
     q = 'Identity and business evidence is ' + (bl.some(b=>b.state==='FAIL')?'CONTRADICTED':'INCOMPLETE') +
         '. Judge whether the gap is a fraud signal or a data problem.';
@@ -2798,8 +2798,8 @@ const LIMITATIONS = [
    'validated against real outcomes. The FCRA and ECOA handling (VP-15) is illustrative: ' +
    'it shows where adverse-action duties and disparate-impact testing would attach, and ' +
    'implements none of them. There is no model governance, no fair-lending testing, no ' +
-   'retention, and no access control. It is styled in the spirit of the U.S. Bank brand ' +
-   'and is not built on any internal design system.']
+   'retention, and no access control. The palette is a neutral enterprise navy chosen ' +
+   'for this build; it is not any institution\'s design system.']
 ];
 function limitationsPanel(){
   let h = '<div class="h4" style="margin-top:var(--sp-5)">Known limitations</div>';
@@ -2977,13 +2977,13 @@ function applicantSummary(m){
         ', delivery ' + esc(m.delayed_delivery_days) + 'd' +
         (!eg.eligible ? ' ' + badge('MANUAL ROUTE','warn') : '')) +
     row('Settlement', 'account &middot;' + esc(m.bank_account_last4) + ', held by ' + esc(m.bank_account_holder_name)) +
-    (m.existing_usbank_deposit_relationship==='yes'
+    (m.existing_bank_deposit_relationship==='yes'
       ? row('Bank relationship', badge('EXISTING &mdash; PROVENANCE CHECKED','warn')) : '');
 }
 function topbar(){
   const k = getKey();
   return '<div class="topbar">' +
-    '<span class="product">U.S. Bank <span style="opacity:.72;font-weight:400">|</span> Sentry</span>' +
+    '<span class="product">Sentry</span>' +
     '<span class="t-muted">Merchant Identity &amp; Business Verification</span>' +
     '<span class="protochip">PROTOTYPE &middot; SYNTHETIC DATA</span>' +
     '<span class="meta">' + MERCHANTS.length + ' cases &middot; ' +
@@ -3396,7 +3396,7 @@ input[type=search]{width:100%;padding:var(--sp-2) var(--sp-3);margin-bottom:var(
   margin-right:var(--sp-1);vertical-align:middle}
 .dot.ok{background:var(--ok)}
 
-/* ══ Studio, re-pointed at US Bank's public brand palette ══
+/* ══ Studio, re-pointed to a neutral enterprise palette ══
    The kit's token architecture is untouched - only the Studio skin's VALUES
    change, so every component keeps working.
 
@@ -3416,7 +3416,7 @@ input[type=search]{width:100%;padding:var(--sp-2) var(--sp-3);margin-bottom:var(
   --ok:#0E7A50;            /* was #1FA971 - 3.01:1 as text on white */
   --warn:#8A5A00;          /* was #D98E04 - 2.68:1 */
   --danger:#B3261E;        /* was #D64545 - 4.38:1; matches the existing Deny button */
-  --accent:#0C2074;        /* US Bank navy */
+  --accent:#0C2074;        /* enterprise navy */
   --accent-ink:#FFFFFF;
   --chip:#EDF1F8;
   --shadow:0 1px 2px rgba(16,24,32,.05), 0 8px 24px -14px rgba(16,24,32,.20);

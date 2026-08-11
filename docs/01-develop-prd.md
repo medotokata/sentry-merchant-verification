@@ -328,7 +328,7 @@ were invented for this build and have never been validated against real outcomes
 The fair-lending and adverse-action handling is illustrative: it shows where those
 duties would attach and implements none of them. No model governance, no
 fair-lending testing, no retention, no access control. Styled in the spirit of the
-U.S. Bank brand; not built on any internal design system.
+neutral enterprise navy chosen for this build; not any institution's design system.
 
 ---
 

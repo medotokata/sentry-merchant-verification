@@ -8,7 +8,7 @@ Owner: Merchant Onboarding Risk Policy
 
 This policy is the authority on verification sufficiency. The agent applies this policy. The agent does not define, extend, or override it.
 
-**Prototype disclosure.** All thresholds, coefficients, costs, exposure formulas, and test responses in this document are SYNTHETIC PROTOTYPE POLICY authored for a capstone demonstration. They are not US Bank underwriting policy and must not be represented as such. Section EG paraphrases a published systematic-decisioning standard; the exposure formula in EG-2 is a transparent approximation authored for this prototype, not a bank formula.
+**Prototype disclosure.** All thresholds, coefficients, costs, exposure formulas, and test responses in this document are SYNTHETIC PROTOTYPE POLICY authored for a capstone demonstration. They are not any institution's underwriting policy and must not be represented as such. Section EG paraphrases a published systematic-decisioning standard; the exposure formula in EG-2 is a transparent approximation authored for this prototype, not a bank formula.
 
 ---
 
@@ -37,7 +37,7 @@ Rationale: the acquirer carries contingent liability for at least one processing
 
 EG-3 An application failing any EG-1 condition is INELIGIBLE for systematic decisioning and is routed to manual underwriting. This is not adverse to the applicant and never reduces the confidence score.
 
-EG-4 Manual underwriting adds review of the credit bureau report, the accuracy of the stated Merchant Processing Exposure, and relationship history with Merchant Payment Services where applicable.
+EG-4 Manual underwriting adds review of the credit bureau report, the accuracy of the stated Merchant Processing Exposure, and relationship history with the payments organisation where applicable.
 
 EG-5 Processing statements or financials are REQUIRED where either: the merchant operates in a high-risk industry AND MPE is at or above $50,000; or the merchant is a travel agency, at any exposure.
 

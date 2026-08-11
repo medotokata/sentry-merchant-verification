@@ -47,7 +47,7 @@ failure modes have bitten repeatedly — watch for both:
    build log.
 2. **A replacement anchor that appears in more than one place**, or inside a
    `@media` block, or across a Python `"""` string boundary. One of these
-   nested the whole US Bank palette inside a 860px media query; another deleted
+   nested the whole enterprise palette inside a 860px media query; another deleted
    the `body = r"""` assignment.
 
 ---
@@ -55,8 +55,8 @@ failure modes have bitten repeatedly — watch for both:
 ## What is built
 
 `index.html` — one self-contained file, no build step at runtime, no CDN.
-Double-click runs it. Locked to the **Studio** skin, restyled toward US Bank's
-public brand (navy `#0C2074`). No API key is ever written into the file.
+Double-click runs it. Locked to the **Studio** skin, re-pointed to a neutral
+enterprise navy (`#0C2074`). No API key is ever written into the file.
 
 ### Two run modes
 
@@ -105,10 +105,10 @@ Made deliberately, with reasons. Do not undo without cause.
    replay walks the real tools in real order, and only animates when that case
    is on screen (`watching` flag in `runCase`) — otherwise sweeps re-render the
    whole table per tick.
-7. **US Bank styling is brand-influenced, not SHIELD.** I had no access to
-   SHIELD. **Say "styled in the spirit of the U.S. Bank brand", never "built on
-   SHIELD".** Real tokens drop into the single `[data-skin="studio"]` override
-   block at the end of the stylesheet.
+7. **The palette is neutral, not any institution's design system.** A single
+   enterprise navy chosen for this build. No internal design system was used or
+   referenced. Real tokens would drop into the single `[data-skin="studio"]`
+   override block at the end of the stylesheet.
 8. **`design/TOKENS.css` is unmodified.** The palette override is a labelled
    block appended to the inlined copy, reversible in one delete.
 
@@ -262,7 +262,7 @@ reads: scoreboard · table · improvement card · limitations.
 
 ## Readability and consistency (prompt 21, jobs 1–2)
 
-Measured, not eyeballed. On the Studio/US Bank skin the status colours were read
+Measured, not eyeballed. On the Studio skin the status colours were read
 as text on near-white and failed AA: **warn 2.68:1, ok 3.01:1, danger 4.38:1**, at
 13px bold — the badges the video is built around. `--ink-3` was 4.42:1 on the
 canvas. All four were re-pointed inside the labelled `[data-skin="studio"]`
